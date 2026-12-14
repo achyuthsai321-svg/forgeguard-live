@@ -1,0 +1,11 @@
+services:
+     caddy:
+       profiles: [disabled]
+     backend:
+       environment:
+           APP_ENV: development
+       ports:
+           - "127.0.0.1:8000:8000"
+     prometheus:
+       ports:
+           - "127.0.0.1:9090:9090"

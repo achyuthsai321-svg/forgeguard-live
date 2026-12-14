@@ -1,0 +1,64 @@
+rules:
+     - id: FG-LINUX-001
+       name: Potential reverse shell
+       description: A command line contains a common reverse-shell pattern.
+       severity: critical
+       enabled: true
+       match:
+         event_type: process
+         contains_any:
+          command_line: ["bash -i", "/dev/tcp/", "nc -e", "ncat -e", "socat exec:"]
+     - id: FG-LINUX-002
+       name: Remote content piped to shell
+       description: A command appears to download remote content and pipe it into a shell.
+       severity: high
+       enabled: true
+       match:
+         event_type: process
+         contains_any:
+          command_line: ["| bash", "| sh", "curl http", "wget http"]
+     - id: FG-LINUX-003
+       name: Sensitive file modified
+       description: A monitored security-sensitive file changed after its baseline was recorded.
+       severity: high
+       enabled: true
+       match:
+         event_type: file_integrity
+         equals:
+          change: modified
+     - id: FG-LINUX-004
+       name: Sensitive file deleted
+       description: A monitored security-sensitive file disappeared.
+       severity: critical
+       enabled: true
+       match:
+         event_type: file_integrity
+         equals:
+          change: deleted
+     - id: FG-LINUX-005
+       name: Netcat-family process
+       description: A netcat-family process was observed.
+       severity: high
+       enabled: true
+       match:
+         event_type: process
+         contains_any:
+          process_name: ["nc", "ncat", "netcat"]
+     - id: FG-LINUX-006
+       name: Broad permission change
+       description: A process attempted to set world-writable permissions.
+       severity: medium
+       enabled: true
+       match:
+         event_type: process
+         contains_any:
+           command_line: ["chmod 777", "chmod -R 777"]
+     - id: FG-LINUX-007
+       name: Agent collector permission failure
+       description: An agent collector could not access required telemetry.
+       severity: medium
+       enabled: true
+       match:
+         event_type: agent_health
+         equals:
+           error: access_denied

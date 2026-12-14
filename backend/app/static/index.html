@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+     <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+     <title>ForgeGuard Live</title>
+     <style>
+       :root{--bg:#071019;--panel:#101d28;--line:#263949;--text:#e8f1f7;--muted:#91a6b7;--green:#39d898;--red:#ff6573;--amber:#ffb34d;--blue:#4aafff}
+       *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,Arial,sans-serif}
+       header{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;background:#0b1620;border-bottom:1px solid
+var(--line)}
+       h1{font-size:20px;margin:0}button{background:#243848;color:var(--text);border:1px solid #385166;border-radius:6px;padding:8px
+12px}
+       main{width:min(1440px,calc(100% - 32px));margin:22px auto}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+       .card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}.value{font-size:28px;font-weight:800}.label{color:var(--muted)}
+       .grid{display:grid;grid-template-columns:1fr 1.4fr;gap:16px;margin-top:16px}h2{font-size:16px;margin:0 0 12px}
+       table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line)}th{color:var(--muted)}
+       .feed{height:520px;overflow:auto;font-family:ui-monospace,monospace;font-size:12px}.event{padding:9px 0;border-bottom:1px solid
+var(--line)}
+       .critical,.high{color:var(--red)}.medium{color:var(--amber)}.low,.info{color:var(--blue)}.live{color:var(--green)}
+       @media(max-width:850px){.cards,.grid{grid-template-columns:1fr 1fr}}@media(max-width:540px){.cards,.grid{grid-template-columns:1fr}}
+     </style>
+</head>
+<body>
+<header><h1>ForgeGuard Live</h1><div><span id="role"></span> · <span id="socket">Connecting</span> <button id="logout">Sign
+out</button></div></header>
+<main>
+     <section class="cards">
+       <div class="card"><div id="agents" class="value">0</div><div class="label">Agents</div></div>
+       <div class="card"><div id="healthy" class="value">0</div><div class="label">Healthy</div></div>
+       <div class="card"><div id="incidents-count" class="value">0</div><div class="label">Incidents</div></div>
+       <div class="card"><div id="events-count" class="value">0</div><div class="label">Live events</div></div>
+     </section>
+     <section class="grid">
+       <div class="panel"><h2>Recent incidents</h2><table><thead><tr><th>Severity</th><th>Title</th><th>Hits</th><th>Status</th></tr>
+</thead><tbody id="incidents"></tbody></table></div>
+       <div class="panel"><h2>Authenticated live stream</h2><div id="feed" class="feed"></div></div>
+     </section>
+</main>
+<script src="/assets/index.js" defer></script>
+</body>
+</html>

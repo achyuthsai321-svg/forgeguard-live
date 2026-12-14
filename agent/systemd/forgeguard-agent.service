@@ -1,0 +1,61 @@
+[Unit]
+Description=ForgeGuard Live Linux Endpoint Agent
+Documentation=https://github.com/OWNER/forgeguard-live
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+[Service]
+Type=simple
+User=forgeguard
+Group=forgeguard
+EnvironmentFile=/etc/forgeguard/agent.conf
+ExecStart=/opt/forgeguard-agent/venv/bin/python -m agent.forgeguard_agent.main
+WorkingDirectory=/opt/forgeguard-agent
+Restart=on-failure
+RestartSec=10s
+TimeoutStopSec=20s
+UMask=0077
+# Resource limits
+CPUQuota=15%
+MemoryHigh=192M
+MemoryMax=256M
+TasksMax=64
+LimitNOFILE=1024
+RuntimeMaxSec=infinity
+# Privilege and filesystem protections
+NoNewPrivileges=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+ProtectProc=invisible
+ProcSubset=all
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+RemoveIPC=true
+# The agent only needs network clients, Unix sockets and netlink telemetry.
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+RestrictNamespaces=true
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+# Only this state path is writable.
+ReadWritePaths=/var/lib/forgeguard
+ReadOnlyPaths=/etc /usr /boot
+InaccessiblePaths=/root /home
+[Install]
+WantedBy=multi-user.target
+# /etc/systemd/system/forgeguard-agent.service.d/process-visibility.conf
+[Service]
+ProtectProc=default
