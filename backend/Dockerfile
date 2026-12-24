@@ -4,8 +4,13 @@ WORKDIR /app
 COPY pyproject.toml .
 COPY backend /app/backend
 COPY agent /app/agent
+# Install and validate dependencies at build time. The runtime needs no package installer.
 RUN python -m pip install --no-cache-dir --upgrade pip==26.3.1 && \
-    python -m pip install --no-cache-dir . && python -m pip check
+    python -m pip install --no-cache-dir . && \
+    python -m pip check && \
+    python -m pip uninstall -y pip && \
+    python -c "import alembic, fastapi, sklearn, uvicorn" && \
+    alembic --version && uvicorn --version
 COPY scripts /app/scripts
 COPY rules /app/rules
 RUN chown -R app:app /app
