@@ -13,7 +13,7 @@ The [original source](https://github.com/achyuthsai321-svg/forgeguard-live/commi
 | Detection | Two edits grouped into one incident. Deletion raised a critical alert. Two local webhooks arrived. |
 | False alerts | The [rule regression](evidence/rules.json) changed from 9/60 to 0/60 benign matches on the tuning set with 7/7 positive controls retained. See [model results](MODEL.md) for a separate experiment. |
 | Resource usage | 64 process samples over 130 seconds. No queue evictions were reported. |
-| Stability | A single uninterrupted 86,400-second run must pass the independent checker before release. |
+| Stability | Pending. The attempted full-day run retained only one sample at 15 seconds and no final summary. Repeat on a persistent host using the [24-hour procedure](LAB.md#complete-a-real-24-hour-run). |
 | Deployment | [Lab](LAB.md) and [VPS](DEPLOYMENT.md) procedures included. The VPS and Docker deployment were not executed. |
 | Demonstration | [35-second captioned walkthrough](demo.mp4) assembled from seven screenshots of the working lab. |
 
@@ -39,6 +39,12 @@ python -m scripts.evaluate_rules
 python -m scripts.evaluate_anomaly
 python -m scripts.render_report
 ~~~
+
+## GitHub checks
+
+The [security workflow](../.github/workflows/security.yml) runs separate container and filesystem scans. Both require the pinned Trivy action to resolve and both fail on matching HIGH or CRITICAL findings. The container job filters findings without a fix. The filesystem job checks dependencies, secrets and configuration. A setup failure leaves the scan result unknown.
+
+Open the [Security runs](https://github.com/achyuthsai321-svg/forgeguard-live/actions/workflows/security.yml) for the exact commit. Inspect the failed step first. When Trivy produces output, download the container-scan or filesystem-scan artifact. A successful Docker build alone does not establish a passing scan.
 
 ## Release blockers
 
