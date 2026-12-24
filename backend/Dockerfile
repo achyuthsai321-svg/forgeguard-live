@@ -4,7 +4,8 @@ WORKDIR /app
 COPY pyproject.toml .
 COPY backend /app/backend
 COPY agent /app/agent
-RUN pip install --no-cache-dir .
+RUN python -m pip install --no-cache-dir --upgrade pip==26.3.1 && \
+    python -m pip install --no-cache-dir . && python -m pip check
 COPY scripts /app/scripts
 COPY rules /app/rules
 RUN chown -R app:app /app
