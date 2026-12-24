@@ -1,6 +1,9 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
+
 from backend.app.config import get_settings
+
+
 class Base(DeclarativeBase):
      pass
 settings = get_settings()

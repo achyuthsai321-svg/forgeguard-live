@@ -1,11 +1,48 @@
-# Validation evidence
+# Release review
 
-Executed in the preparation environment (Python 3.13, not target Python 3.12): isolated agent tests: 11 passed, 1 host test deselected. Python syntax, YAML/TOML parsing, shell syntax and JavaScript syntax checks are recorded below. Full suite collection blocked by missing slowapi; OpenSearch client and respx are also unavailable. Docker, VPS and Ubuntu host tests were not available. No security scan, CI run, load test or uptime result is claimed.
+**Decision — suitable for a supervised lab demonstration. Production sign-off is pending.**
 
-Changes: extracted source files, repaired PDF line wraps and indentation, externalized scripts for CSP, blocked metrics at Caddy, added session-bound CSRF and origin checks, server-side heartbeat time, bounded WebSocket sends and post-commit publication, serialized ingestion for single-process MVP, fixed enum value mapping and SQLite test engine configuration. These changes require integration verification. Synchronous storage still limits throughput; durable outbox and independent WebSocket queues are not implemented.
+The [original source](https://github.com/achyuthsai321-svg/forgeguard-live/commit/1546063e844564adcad342d601780cb9f195d343) was revised and tested with one Linux agent, a separate HTTPS API process, PostgreSQL 16, OpenSearch 2.18 and Chromium on one machine. The [live result](evidence/live.json) and [time series](evidence/samples.csv) are from the same run. The two earlier short traces in this directory describe the previous revision only.
 
-Static parsing passed: 48 Python files, 8 YAML files, pyproject.toml.
-Both JavaScript files passed node --check.
-All shell files passed bash -n.
+| Phase | Observed result |
+|---|---|
+| Backend | [84 unit and host tests](evidence/tests.txt) passed with 82.73% coverage. [Three integration checks](evidence/integration.txt) verified migration, search policy and document idempotency. |
+| Endpoint | HTTPS enrollment passed. Maximum sampled heartbeat age was 5.9 seconds. |
+| Collection | Process, network, system metrics and file changes appeared in search. 453 documents included setup traffic and 19 scored records. |
+| Browser | Chromium login, live WebSocket, mobile width, investigation, resolution and logout passed. |
+| Detection | Two edits grouped into one incident. Deletion raised a critical alert. Two local webhooks arrived. |
+| False alerts | The [rule regression](evidence/rules.json) changed from 9/60 to 0/60 benign matches on the tuning set with 7/7 positive controls retained. See [model results](MODEL.md) for a separate experiment. |
+| Resource usage | 64 process samples over 130 seconds. No queue evictions were reported. |
+| Stability | A single uninterrupted 86,400-second run must pass the independent checker before release. |
+| Deployment | [Lab](LAB.md) and [VPS](DEPLOYMENT.md) procedures included. The VPS and Docker deployment were not executed. |
+| Demonstration | [35-second captioned walkthrough](demo.mp4) assembled from seven screenshots of the working lab. |
 
-Presentation update: the actual frontend HTML and JavaScript were rendered in Chromium with mocked fetch and WebSocket data to capture labeled previews. This is not an end-to-end test. CSS line-wrap defects and Makefile recipe indentation were repaired. No new backend or live-host test results are claimed.
+## Controlled crash
+
+The lab stopped only its own API process. After 12.01 seconds without that process the agent had 36 buffered IDs. Within 14.57 seconds after the replacement was ready, the queue was empty and search returned the same 36 IDs. The short monitoring interval started after the recovery. Matching this snapshot cannot establish lossless delivery for all workloads.
+
+| Process | Mean CPU | Peak CPU | Mean RSS MiB | Peak RSS MiB |
+|---|---:|---:|---:|---:|
+| AGENT | 1.83% | 5.3% | 45.1 | 45.1 |
+| API | 4.15% | 44.2% | 213.87 | 214.81 |
+
+100% is one logical CPU. The two-second profile sampled up to three processes and two sockets. Storage engines and Chromium are excluded. The results include normal variation from other work on the lab host.
+
+## Engineering checks
+
+The isolated Python 3.12 installation passed pip check. The dependency audit initially flagged the previous pytest release. After updating test dependencies, pip-audit reported no known findings on the pinned set. Bandit reported zero medium or high findings in backend, agent and scripts. Ruff, shell syntax, JavaScript syntax and YAML parsing passed. These checks do not certify security. The three integration checks also passed again after updating the test runner, during setup of a separate full-day run. This does not establish its uptime. A Starlette test-client deprecation warning remains.
+
+~~~bash
+python -m pytest -q -m 'not integration' --cov=backend --cov=agent --cov-fail-under=80
+python -m scripts.check_soak docs/evidence --minimum 130
+python -m scripts.evaluate_rules
+python -m scripts.evaluate_anomaly
+python -m scripts.render_report
+~~~
+
+## Release blockers
+
+- Verify uninterrupted 24-hour observation and a longer network outage with a separate machine.
+- Build and scan container images in CI. Validate service permissions, the TLS proxy, outbound delivery and backup restoration in staging.
+- Load-test multiple agents. OpenSearch writes and PostgreSQL commits are not atomic across databases. Browser sends and synchronous indexing can delay ingestion. Session logout clears the browser cookie. Global session revocation is not implemented.
+- Benchmark independent telemetry with analyst labels before claiming detection accuracy. Responses are simulated.

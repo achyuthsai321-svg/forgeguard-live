@@ -1,6 +1,15 @@
 import os
+
 import pytest
-from agent.forgeguard_agent.collectors import collect_network, collect_processes, collect_system, verify_host_context
+
+from agent.forgeguard_agent.collectors import (
+     collect_network,
+     collect_processes,
+     collect_system,
+     verify_host_context,
+)
+
+
 def test_collectors_return_bounded_real_data():
      system = collect_system()
      processes = collect_processes(10)

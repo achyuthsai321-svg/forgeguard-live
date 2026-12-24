@@ -1,0 +1,45 @@
+........................................................................ [ 85%]
+............                                                             [100%]
+=============================== warnings summary ===============================
+fastapi/testclient.py:1
+  fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.12.16-final-0 _______________
+
+Name                                   Stmts   Miss  Cover
+----------------------------------------------------------
+agent/__init__.py                          0      0   100%
+agent/forgeguard_agent/__init__.py         0      0   100%
+agent/forgeguard_agent/buffer.py          75      8    89%
+agent/forgeguard_agent/collectors.py      51      3    94%
+agent/forgeguard_agent/config.py          44      4    91%
+agent/forgeguard_agent/fim.py             57      0   100%
+agent/forgeguard_agent/main.py            53     53     0%
+agent/forgeguard_agent/transport.py       86     24    72%
+backend/__init__.py                        0      0   100%
+backend/app/__init__.py                    0      0   100%
+backend/app/agents.py                     64     10    84%
+backend/app/anomaly.py                    45      0   100%
+backend/app/auth.py                       86      8    91%
+backend/app/config.py                     55      2    96%
+backend/app/correlation.py                36      3    92%
+backend/app/database.py                   13      4    69%
+backend/app/detection.py                  69      4    94%
+backend/app/health.py                     20      9    55%
+backend/app/main.py                      243     71    71%
+backend/app/models.py                    114      0   100%
+backend/app/notifications.py              44      4    91%
+backend/app/observability.py              40      2    95%
+backend/app/pipeline.py                   85     10    88%
+backend/app/responses.py                  11      0   100%
+backend/app/schemas.py                    74      7    91%
+backend/app/search.py                     40     17    58%
+backend/app/times.py                       5      0   100%
+backend/app/websocket.py                  26      5    81%
+----------------------------------------------------------
+TOTAL                                   1436    248    83%
+Required test coverage of 80% reached. Total coverage: 82.73%
+84 passed, 3 deselected, 1 warning in 16.66s

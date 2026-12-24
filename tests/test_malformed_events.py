@@ -1,5 +1,7 @@
-from datetime import datetime, timezone
+from datetime import datetime
 from uuid import uuid4
+
+
 def headers(agent, token):
      return {"X-Agent-ID": str(agent.id), "X-Agent-Token": token}
 def test_unknown_event_fields_are_rejected(client, agent_credentials, sample_event):

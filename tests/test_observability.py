@@ -1,8 +1,14 @@
 from prometheus_client import generate_latest
+
 from backend.app.observability import (
-     AGENT_QUEUE_DEPTH, ALERT_DELIVERY_FAILURES, EVENTS_INGESTED,
-     STAGE_LATENCY, WS_CONNECTIONS,
+     AGENT_QUEUE_DEPTH,
+     ALERT_DELIVERY_FAILURES,
+     EVENTS_INGESTED,
+     STAGE_LATENCY,
+     WS_CONNECTIONS,
 )
+
+
 def test_required_metrics_are_exported():
      EVENTS_INGESTED.labels(event_type="process").inc()
      STAGE_LATENCY.labels(stage="index").observe(0.01)

@@ -1,32 +1,54 @@
-const esc=value=>String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[c]));
-let count=0, socket, csrf="";
+const el = id => document.getElementById(id);
+const esc = x => String(x??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const tag = s => '<span class="tag '+esc(s)+'">'+esc(s).toUpperCase()+'</span>';
+let socket,csrf="",selected,rows=[],role="",count=0,closing=false;
 async function api(path,options={}) {
-     if(options.method && options.method!=="GET") options.headers={...options.headers,"X-CSRF-Token":csrf};
-     const response=await fetch(path,options);
-     if(response.status===401){location.href="/login";throw new Error("auth")}
-     if(!response.ok)throw new Error(await response.text());
-     return response.json();
+  if(options.method) options.headers={"Content-Type":"application/json","X-CSRF-Token":csrf};
+  const r=await fetch("/api/v1/"+path,options);
+  if(r.status===401) location.href="/login";
+  if(!r.ok) throw Error("Request failed ("+r.status+")");
+  return r.json();
+}
+function render(){
+  const row=rows.find(r=>r.id===selected)||rows[0];
+  selected=row?.id;
+  el("incidents").innerHTML=rows.map(r=>'<button class="item '+(r.id===selected?'active':'')+'">'+tag(r.severity)+'<strong>'+esc(r.title)+'</strong><span class="hits">'+r.event_count+' hit'+(r.event_count===1?'':'s')+' · '+esc(r.status)+'</span></button>').join('')||'<div class="empty">No incidents recorded.</div>';
+  document.querySelectorAll(".item").forEach((b,i)=>b.onclick=()=>{selected=rows[i].id;render()});
+  el("detail").hidden=!row;
+  if(!row)return;
+  el("detail").innerHTML='<small>'+esc(row.rule_id)+'</small><p>'+esc(row.description)+'</p><div class="meta">Last observed '+new Date(row.last_event_at).toISOString().slice(11,19)+' UTC · Endpoint '+esc(row.agent_id.slice(0,8))+'</div>';
+  if(["admin","analyst"].includes(role))for(const status of ["investigating","resolved","false_positive"]){
+    if(status===row.status)continue;
+    const b=document.createElement("button");
+    b.textContent={investigating:"Investigate",resolved:"Resolve",false_positive:"Flag false positive"}[status];
+    b.onclick=async()=>{try{await api("incidents/"+row.id,{method:"PATCH",body:JSON.stringify({status})});await refresh()}catch(e){el("notice").textContent=e.message}};
+    el("detail").append(b);
+  }
 }
 async function refresh(){
-     const [me,agents,incidents]=await Promise.all([api("/api/v1/auth/me"),api("/api/v1/agents"),api("/api/v1/incidents")]);
-     csrf=me.csrf;
-     role.textContent=`${me.email} (${me.role})`;
-     document.querySelector("#agents").textContent=agents.length;
-     healthy.textContent=agents.filter(a=>a.status==="healthy").length;
-     document.querySelector("#incidents-count").textContent=incidents.length;
-     document.querySelector("#incidents").innerHTML=incidents.slice(0,50).map(i=>`<tr><td class="${esc(i.severity)}">${esc(i.severity)}
-</td><td>${esc(i.title)}</td><td>${i.event_count}</td><td>${esc(i.status)}</td></tr>`).join("");
+  try{
+    const [me,agents,incidents]=await Promise.all(["auth/me","agents","incidents"].map(p=>api(p)));
+    csrf=me.csrf;role=me.role;rows=incidents;
+    el("role").textContent=me.email+" · "+role;
+    el("agents").textContent=agents.length;
+    el("healthy").textContent=agents.filter(a=>a.status==="healthy").length;
+    el("incidents-count").textContent=rows.length;
+    el("clock").textContent="Updated "+new Date().toISOString().slice(11,19)+" UTC";
+    el("notice").textContent="";render();
+  }catch(e){el("notice").textContent=e.message}
 }
 function connect(){
-     socket=new WebSocket(`${location.protocol==="https:"?"wss":"ws"}://${location.host}/ws/events`);
-     socket.onopen=()=>
-{document.querySelector("#socket").textContent="Live";document.querySelector("#socket").className="live";socket.send("ready")};
-     socket.onmessage=e=>{const d=JSON.parse(e.data);count++;document.querySelector("#events-count").textContent=count;feed.insertAdjacentHTML("afterbegin",`<div class="event"><span
-class="${esc(d.severity||"info")}">${esc((d.severity||"info").toUpperCase())}</span> ${esc(d.hostname||"")}
-${esc(d.title||d.message||d.event_type||"")}</div>`);while(feed.children.length>500)feed.lastElementChild.remove();if(d.kind==="detection")refresh()};
-     socket.onclose=e=>
-{document.querySelector("#socket").textContent=e.code===4401?"Unauthorised":"Reconnecting";if(e.code===4401)location.href="/login";else setTimeout(connect,2000)};
+  socket=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws/events");
+  socket.onopen=()=>{el("socket").textContent="Live";el("socket").className="live";socket.send("ready");refresh()};
+  socket.onmessage=e=>{
+    const d=JSON.parse(e.data);
+    if(d.kind==="event")el("events-count").textContent=++count;
+    el("feed").insertAdjacentHTML("afterbegin",'<div class="event">'+tag(d.severity||"info")+'<div>'+esc(d.title||d.message||d.event_type)+'<div class="meta">'+esc(d.hostname)+' · '+esc(d.kind)+'</div></div><time>'+new Date().toISOString().slice(11,19)+'</time></div>');
+    while(el("feed").children.length>500)el("feed").lastElementChild.remove();
+    if(d.kind==="detection")refresh();
+  };
+  socket.onclose=e=>{el("socket").textContent="Disconnected";el("socket").className="";if(e.code===4401)location.href="/login";else if(!closing)setTimeout(connect,2000)};
 }
-document.querySelector("#logout").onclick=async()=>{await api("/api/v1/auth/logout",{method:"POST"});location.href="/login"};
-refresh();connect();setInterval(refresh,30000);
+el("logout").onclick=async()=>{await api("auth/logout",{method:"POST"});closing=true;socket.close();location.href="/login"};
+connect();setInterval(refresh,10000);
 setInterval(()=>{if(socket?.readyState===WebSocket.OPEN)socket.send("ready")},15000);

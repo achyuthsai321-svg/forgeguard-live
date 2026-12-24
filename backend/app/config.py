@@ -1,7 +1,9 @@
 from functools import lru_cache
 from typing import Literal
+
 from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
 WEAK_MARKERS = ("replace", "change", "password", "secret", "admin", "example", "test")
 class Settings(BaseSettings):
      app_env: Literal["production", "development", "test"] = "production"

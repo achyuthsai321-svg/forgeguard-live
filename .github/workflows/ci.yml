@@ -32,10 +32,13 @@ jobs:
          - uses: actions/checkout@v4
          - uses: actions/setup-python@v5
            with: {python-version: "3.12", cache: pip}
-         - run: pip install -e ".[dev]"
+         - run: pip install -c requirements-lab.lock -e ".[dev]"
          - run: alembic -c backend/alembic.ini upgrade head
+         - run: pip check
+         - run: node --check backend/app/static/assets/index.js
+         - run: python -m scripts.check_soak docs/evidence --minimum 130
          - run: ruff check backend agent tests scripts
-         - run: pytest -m "not integration and not host" --cov=backend --cov=agent --cov-report=xml --cov-fail-under=70
+         - run: pytest -m "not integration and not host" --cov=backend --cov=agent --cov-report=xml --cov-fail-under=80
          - uses: actions/upload-artifact@v4
            with: {name: coverage, path: coverage.xml}
      build:

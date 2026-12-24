@@ -1,7 +1,11 @@
 """OpenSearch client with mandatory certificate verification, index template and ISM lifecycle policy."""
 from datetime import datetime
-from opensearchpy import OpenSearch, RequestsHttpConnection
+from urllib.parse import urlparse
+
+from opensearchpy import OpenSearch
+
 from backend.app.config import get_settings
+
 settings = get_settings()
 EVENT_INDEX_PREFIX = "forgeguard-events"
 _client: OpenSearch | None = None
@@ -15,9 +19,8 @@ def build_client() -> OpenSearch:
           use_ssl=secure,
           verify_certs=secure,                    # never False when TLS is used
           ca_certs=settings.opensearch_ca_cert,   # CA that signed the node certificate
-          ssl_assert_hostname=secure,
+          ssl_assert_hostname=urlparse(settings.opensearch_url).hostname,
           ssl_show_warn=False,
-          connection_class=RequestsHttpConnection,
           timeout=10,
           max_retries=2,
           retry_on_timeout=True,
@@ -27,7 +30,9 @@ def client() -> OpenSearch:
      if _client is None:
           _client = build_client()
      return _client
-def event_index(timestamp: datetime) -> str:
+def event_index(timestamp: datetime | str) -> str:
+     if isinstance(timestamp, str):
+          timestamp = datetime.fromisoformat(timestamp)
      return f"{EVENT_INDEX_PREFIX}-{timestamp:%Y.%m.%d}"
 ISM_POLICY = {
      "policy": {
@@ -67,7 +72,7 @@ def ensure_index_lifecycle() -> None:
      os_client = client()
      os_client.indices.put_index_template(name="forgeguard-events", body=INDEX_TEMPLATE)
      os_client.transport.perform_request("PUT", "/_plugins/_ism/policies/forgeguard-events", body=ISM_POLICY,
-                                             params={"if_seq_no": None}) if not _policy_exists(os_client) else None
+                                             params={}) if not _policy_exists(os_client) else None
 def _policy_exists(os_client: OpenSearch) -> bool:
      try:
           os_client.transport.perform_request("GET", "/_plugins/_ism/policies/forgeguard-events")
@@ -85,4 +90,4 @@ def search_events(query: str, size: int = 100) -> list[dict]:
      result = client().search(index=f"{EVENT_INDEX_PREFIX}-*", body=body)
      return [hit["_source"] for hit in result["hits"]["hits"]]
 def cluster_health() -> str:
-     return client().cluster.health(timeout="2s")["status"]
+     return client().cluster.health(request_timeout=2)["status"]

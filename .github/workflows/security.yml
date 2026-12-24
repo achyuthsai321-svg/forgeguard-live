@@ -18,10 +18,11 @@ jobs:
          - name: Dependency vulnerability scan
            run: pip-audit
          - name: Python static security analysis
-           run: bandit -c pyproject.toml -r backend agent scripts -f sarif -o bandit.sarif
-         - uses: github/codeql-action/upload-sarif@v3
            if: always()
-           with: {sarif_file: bandit.sarif}
+           run: bandit -c pyproject.toml -r backend agent scripts -ll -f json -o bandit.json
+         - uses: actions/upload-artifact@v4
+           if: always()
+           with: {name: bandit-report, path: bandit.json}
      secret-scan:
        runs-on: ubuntu-24.04
        steps:

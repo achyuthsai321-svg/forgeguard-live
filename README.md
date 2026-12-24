@@ -1,18 +1,31 @@
 # ForgeGuard Live
 
-**Continuous Linux endpoint security monitoring, threat detection and incident management.**
+**Linux endpoint monitoring and incident triage for a security operations lab**
 
-![Release candidate](https://img.shields.io/badge/release-v0.1.0--rc-blue) ![License](https://img.shields.io/badge/license-Apache--2.0-green) ![Python](https://img.shields.io/badge/python-3.12-blue)
+A monitored file changes twice and then disappears. ForgeGuard groups both edits into one incident, raises a separate critical alert for deletion and lets an analyst track the investigation from a live browser console.
 
-ForgeGuard Live is an open-source security engineering project that brings Linux endpoint telemetry, security rules, anomaly scoring and incident investigation into one centralized platform. It is designed for small infrastructure teams and security analysts who need visibility into multiple machines, including during temporary network outages.
+[Watch the 35-second walkthrough](docs/demo.mp4) · [Reproduce the lab](docs/LAB.md) · [Review test evidence](docs/VALIDATION.md) · [Deployment guide](docs/DEPLOYMENT.md)
 
-> **Release status:** Development release candidate. Core agent tests have passed; full backend integration, cloud deployment and continuous uptime are not yet verified. Response actions are simulated, not executed on endpoints.
+![Live lab dashboard with grouped modification and critical deletion incidents](docs/images/dashboard.png)
 
-## Dashboard preview
+**Release candidate · single-host lab** — 87 tests passed. After an API crash the agent recovered 36/36 buffered events. The following 130-second monitoring run ended with 453 indexed documents, including setup traffic. A continuous 24-hour pass is outstanding.
 
-![ForgeGuard dashboard with sample incidents and live event feed](docs/images/dashboard.png)
+## What failed during testing
 
-The screenshot renders the repository's actual HTML and JavaScript using mocked API and WebSocket data. It demonstrates the interface, not a live security deployment. Agent counts and incident counts are sample values.
+A new event could inherit retry delays from the entire backlog. The first outage test exceeded a 90-second recovery deadline. The agent now stores retry timing per event. After the fix, all captured IDs were present in search within 14.57 seconds of API readiness. The agent retains batches until the server accounts for every row as accepted or duplicated.
+
+Incident notifications now enter a PostgreSQL outbox in the same transaction as the incident. A separate delivery worker retries failures with a stable idempotency key. [Engineering notes and known limits](docs/VALIDATION.md) describe the remaining failure modes.
+
+## Detection quality
+
+A per-endpoint IsolationForest runs alongside a median absolute deviation detector. In a seeded synthetic stream, the combined score caught 40 of 50 injected workload shifts with one false alert among 500 normal observations. These are resource signals, not malware verdicts. [Read the comparison](docs/MODEL.md) or open the downloaded [offline review](docs/Review.html) in a browser.
+
+## Reproduce the investigation
+
+1. Follow the [Linux lab setup](docs/LAB.md) to install PostgreSQL 16, OpenSearch 2.18, Python dependencies and Chromium.
+2. Run `bash scripts/lab.sh 130` from the project root under a dedicated unprivileged account. The script starts isolated services and enrolls one agent over HTTPS.
+3. The test edits and deletes its own temporary file. Inspect [the investigation view](docs/images/triage.png) and compare the hit count with the two webhook deliveries.
+4. Inspect the private run directory for your results. The [evidence checker](scripts/check_soak.py) requires a full day by default.
 
 ## Why this project exists
 
@@ -39,25 +52,8 @@ The intended deployment uses a central Ubuntu VPS and separate monitored Ubuntu 
 - **Threat detection:** configurable YAML rules with severity levels; suspicious signals are not proof of compromise.
 - **Incident management:** group related detections and maintain status and audit records. Response actions are simulation-only.
 - **Anomaly scoring:** IsolationForest evaluates resource patterns; it is not a validated malware classifier.
-- **Security:** certificate verification, expiring enrollment, token rotation/revocation, session authentication, role checks, CSRF and WebSocket origin checks. Integration verification remains pending.
+- **Security:** certificate verification, expiring enrollment, token rotation/revocation, session authentication, role checks, CSRF and WebSocket origin checks.
 - **Operations:** Docker Compose, systemd, Alembic migrations, metrics, tracing and CI/security workflow definitions.
-
-## Authentication interface
-
-![ForgeGuard login interface preview](docs/images/login.png)
-
-The login screen is rendered from the project frontend; successful production authentication has not been demonstrated by this image.
-
-## Example workflow
-
-1. Enroll an authorized Ubuntu endpoint using a short-lived token.
-2. Collect baseline telemetry and send events over verified HTTPS.
-3. Modify a harmless monitored test file in an isolated lab.
-4. Evaluate the file integrity event against configured rules and group matching detections into an incident.
-5. Review the incident through the dashboard and record a simulated response.
-6. Temporarily interrupt connectivity, then verify queued event delivery after restoration.
-
-This is the intended acceptance demonstration; the complete workflow still requires a deployed backend.
 
 ## Technology stack
 
@@ -99,7 +95,7 @@ Python 3.12 is recommended. On Linux or WSL:
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -e '.[dev]'
+python -m pip install -c requirements-lab.lock -e '.[dev]'
 pytest -m 'not integration and not host'
 ```
 
@@ -109,34 +105,9 @@ For isolated agent checks:
 pytest --noconftest -q tests/test_buffer.py tests/test_fim.py tests/test_collectors.py tests/test_resource_limits.py -m 'not host'
 ```
 
-### Deploy the central platform
+## Limits
 
-Use a dedicated authorized Ubuntu VPS with Docker Engine, Compose, DNS and a firewall. Copy `.env.example` to `.env`, configure unique secrets and the public hostname, generate certificates and provision the restricted OpenSearch user. **Do not start with placeholder credentials.** Follow the full [deployment guide](docs/DEPLOYMENT.md) before running:
-
-```bash
-docker compose config
-docker compose up --build -d
-docker compose ps
-```
-
-Bootstrap the administrator and enrollment token using the documented scripts. Install the systemd agent on a separate authorized Ubuntu endpoint. Never expose database ports or commit private keys.
-
-## Validation and engineering evidence
-
-| Check | Result |
-|---|---|
-| Isolated agent tests (previous preparation run) | 11 passed; 1 host test deselected |
-| Frontend preview | Rendered in Chromium with mocked API and socket |
-| Full backend suite | Pending; dependencies unavailable in preparation environment |
-| PostgreSQL / OpenSearch integration | Pending |
-| Ubuntu host and VPS deployment | Pending |
-| Security scans, backup restore and 24–72 hour soak test | Pending |
-
-See [validation notes](docs/VALIDATION.md) and [agent test output](docs/agent-test-results.txt). No uptime, throughput, detection accuracy or production security guarantee is claimed.
-
-## Limitations and roadmap
-
-Polling can miss short-lived processes; the first release is Linux-only and single-server. Cross-database consistency, independent WebSocket queues, full integration testing and operational recovery require further work. Future milestones include eBPF/Falco integration, stronger event delivery guarantees, signed packages, MFA and horizontal scaling.
+This is a single-host development lab. The separate VPS deployment, prolonged outage recovery and multi-host performance remain unverified. Polling may miss short-lived processes. Incident status changes update records only. Always review evidence before acting on a detection.
 
 ## Contributing and responsible use
 

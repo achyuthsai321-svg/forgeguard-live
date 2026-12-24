@@ -1,7 +1,9 @@
 from sqlalchemy import text
 from sqlalchemy.orm import Session
+
 from backend.app.observability import DB_UP, OPENSEARCH_STATUS
 from backend.app.search import cluster_health
+
 HEALTH_VALUE = {"green": 2, "yellow": 1, "red": 0}
 def check_postgres(db: Session) -> bool:
      try:

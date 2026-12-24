@@ -1,8 +1,10 @@
 from datetime import datetime, timedelta, timezone
+
 from backend.app.agents import create_enrollment_token, enroll, revoke, rotate
-from backend.app.models import AgentStatus, Role
+from backend.app.models import AgentStatus
 from backend.app.schemas import EnrollRequest
-from tests.conftest import login
+
+
 def test_single_use_enrollment_token(db, users):
      raw, _ = create_enrollment_token(db, "ubuntu-01", users["admin"].id)
      payload = EnrollRequest(
@@ -26,7 +28,6 @@ def test_revoke_invalidates_agent(db, agent_credentials, users):
      assert agent.status == AgentStatus.REVOKED
 def test_expired_agent_token_is_rejected(client, db, agent_credentials):
      agent, raw = agent_credentials
-     token = agent.__dict__         # retain fixture reference
      from backend.app.models import AgentToken
      record = db.query(AgentToken).filter_by(agent_id=agent.id).one()
      record.expires_at = datetime.now(timezone.utc) - timedelta(seconds=1)

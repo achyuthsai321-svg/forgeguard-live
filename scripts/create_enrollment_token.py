@@ -1,7 +1,9 @@
 from sqlalchemy import select
+
 from backend.app.agents import create_enrollment_token
 from backend.app.database import SessionLocal
 from backend.app.models import Role, User
+
 db = SessionLocal()
 try:
        admin = db.scalar(select(User).where(User.role == Role.ADMIN))

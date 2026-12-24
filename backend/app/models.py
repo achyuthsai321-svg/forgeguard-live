@@ -1,12 +1,25 @@
 import enum
 import uuid
 from datetime import datetime, timezone
+
 from sqlalchemy import (
-     JSON, Boolean, DateTime, Enum, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint,
+     JSON,
+     Boolean,
+     DateTime,
+     Enum,
+     Float,
+     ForeignKey,
+     Index,
+     Integer,
+     String,
+     Text,
 )
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
+
 from backend.app.database import Base
+
+
 def utcnow() -> datetime:
      return datetime.now(timezone.utc)
 class Role(str, enum.Enum):

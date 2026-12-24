@@ -1,7 +1,11 @@
 from pathlib import Path
+
 import pytest
 from pydantic import ValidationError
+
 from agent.forgeguard_agent.config import AgentSettings
+
+
 def test_agent_rejects_plain_http(tmp_path: Path):
      with pytest.raises(ValidationError):
           AgentSettings(backend_url="http://server.example.com", state_dir=tmp_path)

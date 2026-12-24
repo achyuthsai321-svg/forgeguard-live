@@ -1,4 +1,9 @@
+import pytest
+from starlette.websockets import WebSocketDisconnect
+
 from tests.conftest import login
+
+
 def test_dashboard_requires_authentication(client):
      response = client.get("/", follow_redirects=False)
      assert response.status_code == 401
@@ -17,8 +22,10 @@ def test_admin_can_create_enrollment_token(client, users):
      assert response.status_code == 200
      assert len(response.json()["token"]) >= 20
 def test_websocket_rejects_anonymous_client(client):
-     with client.websocket_connect("/ws/events") as websocket:
-          assert websocket.close_code == 4401
+     with pytest.raises(WebSocketDisconnect) as error:
+          with client.websocket_connect("/ws/events"):
+               pytest.fail("anonymous connection accepted")
+     assert error.value.code == 4401
 def test_authenticated_websocket_connects(client, users):
      login(client, "viewer@example.com")
      with client.websocket_connect("/ws/events") as websocket:

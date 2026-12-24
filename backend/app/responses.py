@@ -1,7 +1,9 @@
 """Response actions are simulated in v0.1.0. No code path executes shell commands or signals processes."""
 from sqlalchemy.orm import Session
+
 from backend.app.models import AuditLog, Incident, ResponseAction, User
 from backend.app.schemas import ResponseRequest
+
 SIMULATION_NOTES = {
      "collect_processes": "Would request a process snapshot from the agent.",
      "collect_network": "Would request a network connection snapshot from the agent.",

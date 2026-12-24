@@ -40,10 +40,11 @@ services:
        volumes:
          - opensearch-data:/usr/share/opensearch/data
          - ./deploy/opensearch/opensearch.yml:/usr/share/opensearch/config/opensearch.yml:ro
-         - ./deploy/opensearch/certs:/usr/share/opensearch/config/certs:ro
+         - ./deploy/opensearch/certs/root-ca.pem:/usr/share/opensearch/config/certs/root-ca.pem:ro
+         - ./deploy/opensearch/certs/node.pem:/usr/share/opensearch/config/certs/node.pem:ro
+         - ./deploy/opensearch/certs/node-key.pem:/usr/share/opensearch/config/certs/node-key.pem:ro
        healthcheck:
-         test: ["CMD-SHELL", "curl -sf --cacert /usr/share/opensearch/config/certs/root-ca.pem -u
-admin:$${OPENSEARCH_INITIAL_ADMIN_PASSWORD} https://localhost:9200/_cluster/health || exit 1"]
+         test: ["CMD-SHELL", "curl -sf --cacert /usr/share/opensearch/config/certs/root-ca.pem -u \"admin:$${OPENSEARCH_INITIAL_ADMIN_PASSWORD}\" https://localhost:9200/_cluster/health || exit 1"]
          interval: 15s
          timeout: 10s
          retries: 20
@@ -53,7 +54,25 @@ admin:$${OPENSEARCH_INITIAL_ADMIN_PASSWORD} https://localhost:9200/_cluster/heal
        build:
          context: .
          dockerfile: backend/Dockerfile
-       env_file: .env
+       environment:
+         APP_ENV: ${APP_ENV:?required}
+         PUBLIC_URL: ${PUBLIC_URL:?required}
+         DATABASE_URL: ${DATABASE_URL:?required}
+         OPENSEARCH_URL: ${OPENSEARCH_URL:?required}
+         OPENSEARCH_USERNAME: ${OPENSEARCH_USERNAME:?required}
+         OPENSEARCH_PASSWORD: ${OPENSEARCH_PASSWORD:?required}
+         OPENSEARCH_CA_CERT: ${OPENSEARCH_CA_CERT:?required}
+         SESSION_SECRET: ${SESSION_SECRET:?required}
+         CORS_ORIGINS: ${CORS_ORIGINS:?required}
+         AGENT_TOKEN_TTL_HOURS: ${AGENT_TOKEN_TTL_HOURS:?required}
+         ENROLLMENT_TOKEN_TTL_MINUTES: ${ENROLLMENT_TOKEN_TTL_MINUTES:?required}
+         HEARTBEAT_STALE_SECONDS: ${HEARTBEAT_STALE_SECONDS:?required}
+         HEARTBEAT_OFFLINE_SECONDS: ${HEARTBEAT_OFFLINE_SECONDS:?required}
+         MAX_BATCH_EVENTS: ${MAX_BATCH_EVENTS:?required}
+         MAX_BODY_BYTES: ${MAX_BODY_BYTES:?required}
+         OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:?required}
+         OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:?required}
+         NOTIFICATION_WEBHOOK_URL: ${NOTIFICATION_WEBHOOK_URL:-}
        volumes:
          - ./rules:/app/rules:ro
          - ./deploy/opensearch/certs/root-ca.pem:/certs/root-ca.pem:ro

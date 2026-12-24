@@ -1,6 +1,7 @@
 import os
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
+
 os.environ.setdefault("APP_ENV", "test")
 os.environ.setdefault("PUBLIC_URL", "http://testserver")
 os.environ.setdefault("DATABASE_URL", "sqlite+pysqlite:///:memory:")
@@ -15,11 +16,12 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
-from backend.app.auth import hash_password
+
+from backend.app.auth import hash_password, sha256_hex
 from backend.app.database import Base, get_db
 from backend.app.main import app
 from backend.app.models import Agent, AgentStatus, AgentToken, Role, User
-from backend.app.auth import sha256_hex
+
 engine = create_engine(
      "sqlite+pysqlite:///:memory:",
      connect_args={"check_same_thread": False},
@@ -39,7 +41,15 @@ def db():
      finally:
           session.close()
 @pytest.fixture
-def client():
+def client(monkeypatch):
+     # The in-memory SQLite fixture shares a single connection. Exercise worker
+     # transactions separately and concurrently only in the PostgreSQL lab.
+     monkeypatch.setattr("backend.app.main.send_pending", lambda: None)
+     monkeypatch.setattr("backend.app.auth.SessionLocal", TestingSession)
+     monkeypatch.setattr("backend.app.main.ensure_index_lifecycle", lambda: None)
+     monkeypatch.setattr("backend.app.main.check_opensearch", lambda: "green")
+     monkeypatch.setattr("backend.app.main.SessionLocal", TestingSession)
+     monkeypatch.setattr("backend.app.main.limiter.enabled", False)
      def override():
           session = TestingSession()
           try:

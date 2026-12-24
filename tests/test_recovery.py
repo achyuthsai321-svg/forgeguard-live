@@ -1,10 +1,13 @@
-import time
 from uuid import uuid4
+
 import httpx
 import respx
+
 from agent.forgeguard_agent.buffer import EventBuffer
 from agent.forgeguard_agent.config import AgentSettings
 from agent.forgeguard_agent.transport import Transport
+
+
 def queued_event():
      return {
           "event_id": str(uuid4()), "timestamp": "2026-01-01T00:00:00+00:00",
@@ -12,9 +15,12 @@ def queued_event():
           "severity": "info", "fields": {"pid": 1},
      }
 def transport(tmp_path):
+     import os
+     from unittest.mock import patch
      settings = AgentSettings(backend_url="https://fg.test", state_dir=tmp_path, batch_size=10)
      buffer = EventBuffer(tmp_path / "events.db", 1000, 1_000_000)
-     client = Transport(settings, buffer)
+     with patch.dict(os.environ, NO_PROXY="*", no_proxy="*"):
+          client = Transport(settings, buffer)
      client._save_credentials({
           "agent_id": str(uuid4()), "token": "token", "expires_at": "2099-01-01T00:00:00+00:00",
      })

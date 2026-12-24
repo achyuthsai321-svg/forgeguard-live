@@ -1,5 +1,8 @@
 from uuid import uuid4
+
 from agent.forgeguard_agent.buffer import EventBuffer
+
+
 def event(severity="info", message_size=10):
      return {
           "event_id": str(uuid4()), "severity": severity,

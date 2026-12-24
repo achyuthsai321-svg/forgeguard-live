@@ -1,19 +1,28 @@
 """Event processing pipeline. Every stage is traced and timed."""
 import time
 from datetime import datetime, timezone
+
 from sqlalchemy.orm import Session
-from backend.app.anomaly import AnomalyScorer
+
+from backend.app.anomaly import ALERT_THRESHOLD, AnomalyScorer
 from backend.app.correlation import correlate
 from backend.app.detection import DetectionEngine
 from backend.app.models import Agent, AnomalyScore, SeenEvent
 from backend.app.notifications import notify_incident
 from backend.app.observability import (
-     BATCH_LATENCY, DETECTIONS, EVENTS_DUPLICATE, EVENTS_INGESTED, STAGE_LATENCY, STORAGE_FAILURES, tracer,
+     BATCH_LATENCY,
+     DETECTIONS,
+     EVENTS_DUPLICATE,
+     EVENTS_INGESTED,
+     STAGE_LATENCY,
+     STORAGE_FAILURES,
+     tracer,
 )
 from backend.app.schemas import EventBatch, SecurityEvent
 from backend.app.search import index_event
 from backend.app.websocket import manager
-ANOMALY_ALERT_THRESHOLD = 0.75
+
+ANOMALY_ALERT_THRESHOLD = ALERT_THRESHOLD
 class StorageUnavailable(Exception):
      pass
 class Pipeline:

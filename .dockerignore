@@ -1,0 +1,13 @@
+.git
+.env
+.lab
+.venv
+**/__pycache__
+**/*.pem
+**/*.key
+**/*.sqlite3
+deploy/opensearch/certs
+.pytest_cache
+.ruff_cache
+.coverage
+docs

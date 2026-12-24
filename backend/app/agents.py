@@ -1,11 +1,15 @@
 from datetime import datetime, timedelta, timezone
+
 from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+
 from backend.app.auth import new_secret, sha256_hex, token_ttl
 from backend.app.config import get_settings
 from backend.app.models import Agent, AgentStatus, AgentToken, AuditLog, EnrollmentToken
 from backend.app.schemas import AgentCredentials, EnrollRequest
+from backend.app.times import utc
+
 settings = get_settings()
 def create_enrollment_token(db: Session, label: str, created_by) -> tuple[str, EnrollmentToken]:
      raw = new_secret()
@@ -27,9 +31,9 @@ def _issue_token(db: Session, agent: Agent) -> AgentCredentials:
 def enroll(db: Session, payload: EnrollRequest) -> AgentCredentials:
      now = datetime.now(timezone.utc)
      record = db.scalar(
-          select(EnrollmentToken).where(EnrollmentToken.token_hash == sha256_hex(payload.enrollment_token))
+          select(EnrollmentToken).where(EnrollmentToken.token_hash == sha256_hex(payload.enrollment_token)).with_for_update()
      )
-     if record is None or record.used_at is not None or record.expires_at <= now:
+     if record is None or record.used_at is not None or utc(record.expires_at) <= now:
           raise HTTPException(403, "Enrollment token invalid, used or expired")
      record.used_at = now
      agent = Agent(
@@ -50,7 +54,7 @@ def rotate(db: Session, agent: Agent, current_token: str) -> AgentCredentials:
      now = datetime.now(timezone.utc)
      current = db.scalar(select(AgentToken).where(AgentToken.token_hash == sha256_hex(current_token)))
      if current is not None:
-          current.expires_at = min(current.expires_at, now + timedelta(seconds=60))
+          current.expires_at = min(utc(current.expires_at), now + timedelta(seconds=60))
      db.add(AuditLog(actor=str(agent.id), action="agent.token_rotated", target=str(agent.id)))
      return _issue_token(db, agent)
 def revoke(db: Session, agent: Agent, actor: str) -> None:
@@ -69,7 +73,7 @@ def refresh_statuses(db: Session) -> dict[str, int]:
           if agent.status == AgentStatus.REVOKED:
                counts["revoked"] += 1
                continue
-          age = (now - agent.last_heartbeat_at).total_seconds() if agent.last_heartbeat_at else 10**9
+          age = (now - utc(agent.last_heartbeat_at)).total_seconds() if agent.last_heartbeat_at else 10**9
           if age > settings.heartbeat_offline_seconds:
                agent.status = AgentStatus.OFFLINE
           elif age > settings.heartbeat_stale_seconds:

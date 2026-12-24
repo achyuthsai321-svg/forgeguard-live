@@ -15,8 +15,7 @@ rules:
        enabled: true
        match:
          event_type: process
-         contains_any:
-          command_line: ["| bash", "| sh", "curl http", "wget http"]
+         remote_shell_pipe: true
      - id: FG-LINUX-003
        name: Sensitive file modified
        description: A monitored security-sensitive file changed after its baseline was recorded.
@@ -42,7 +41,7 @@ rules:
        enabled: true
        match:
          event_type: process
-         contains_any:
+         one_of:
           process_name: ["nc", "ncat", "netcat"]
      - id: FG-LINUX-006
        name: Broad permission change

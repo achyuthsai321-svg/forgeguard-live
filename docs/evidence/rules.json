@@ -1,0 +1,125 @@
+{
+  "original": {
+    "benign": 60,
+    "false_positives": 9,
+    "false_cases": [
+      {
+        "event": {
+          "event_type": "process",
+          "fields": {
+            "process_name": "sync",
+            "command_line": "sync"
+          }
+        },
+        "rules": [
+          "FG-LINUX-005"
+        ]
+      },
+      {
+        "event": {
+          "event_type": "process",
+          "fields": {
+            "process_name": "rsync",
+            "command_line": "rsync"
+          }
+        },
+        "rules": [
+          "FG-LINUX-005"
+        ]
+      },
+      {
+        "event": {
+          "event_type": "process",
+          "fields": {
+            "process_name": "truncate",
+            "command_line": "truncate"
+          }
+        },
+        "rules": [
+          "FG-LINUX-005"
+        ]
+      },
+      {
+        "event": {
+          "event_type": "process",
+          "fields": {
+            "process_name": "launcher",
+            "command_line": "launcher"
+          }
+        },
+        "rules": [
+          "FG-LINUX-005"
+        ]
+      },
+      {
+        "event": {
+          "event_type": "process",
+          "fields": {
+            "process_name": "dbus-launch",
+            "command_line": "dbus-launch"
+          }
+        },
+        "rules": [
+          "FG-LINUX-005"
+        ]
+      },
+      {
+        "event": {
+          "event_type": "process",
+          "fields": {
+            "process_name": "systemd-timesyncd",
+            "command_line": "systemd-timesyncd"
+          }
+        },
+        "rules": [
+          "FG-LINUX-005"
+        ]
+      },
+      {
+        "event": {
+          "event_type": "process",
+          "fields": {
+            "process_name": "curl",
+            "command_line": "curl https://example.org/status"
+          }
+        },
+        "rules": [
+          "FG-LINUX-002"
+        ]
+      },
+      {
+        "event": {
+          "event_type": "process",
+          "fields": {
+            "process_name": "wget",
+            "command_line": "wget https://example.org/manual.pdf"
+          }
+        },
+        "rules": [
+          "FG-LINUX-002"
+        ]
+      },
+      {
+        "event": {
+          "event_type": "process",
+          "fields": {
+            "process_name": "sort",
+            "command_line": "sort data | sha256sum"
+          }
+        },
+        "rules": [
+          "FG-LINUX-002"
+        ]
+      }
+    ],
+    "positive_controls": 7,
+    "missed_rules": []
+  },
+  "revised": {
+    "benign": 60,
+    "false_positives": 0,
+    "false_cases": [],
+    "positive_controls": 7,
+    "missed_rules": []
+  }
+}

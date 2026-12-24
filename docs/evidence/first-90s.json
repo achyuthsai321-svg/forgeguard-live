@@ -1,0 +1,50 @@
+{
+  "elapsed_s": 90.0,
+  "samples": 44,
+  "passed_24h": false,
+  "agent_cpu_pct": {
+    "mean": 0.63,
+    "peak": 3.2
+  },
+  "agent_rss_mib": {
+    "mean": 39.78,
+    "peak": 39.86
+  },
+  "api_cpu_pct": {
+    "mean": 2.59,
+    "peak": 19.1
+  },
+  "api_rss_mib": {
+    "mean": 230.32,
+    "peak": 230.66
+  },
+  "event_types": [
+    "file_integrity",
+    "network",
+    "process",
+    "system_metric"
+  ],
+  "events_indexed": 123,
+  "heartbeat_age_s": {
+    "mean": 2.73,
+    "peak": 5.29
+  },
+  "queue": {
+    "mean": 0,
+    "peak": 0
+  },
+  "dropped": 0,
+  "webhooks": 2,
+  "verified": [
+    "HTTPS enrollment",
+    "heartbeat",
+    "search",
+    "WebSocket",
+    "mobile width",
+    "investigate",
+    "resolve",
+    "logout",
+    "grouped modification",
+    "deletion"
+  ]
+}

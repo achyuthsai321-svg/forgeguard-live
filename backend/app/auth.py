@@ -3,15 +3,19 @@ import hmac
 import secrets
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
+
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
 from fastapi import Depends, Header, HTTPException, Request, WebSocket, status
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+
 from backend.app.config import get_settings
 from backend.app.database import SessionLocal, get_db
 from backend.app.models import Agent, AgentStatus, AgentToken, Role, User
+from backend.app.times import utc
+
 settings = get_settings()
 hasher = PasswordHasher()
 serializer = URLSafeTimedSerializer(settings.session_secret, salt="forgeguard-session")
@@ -83,7 +87,7 @@ def authenticate_agent(
                 matched = token
      if matched is None:
           raise HTTPException(401, "Invalid agent credentials")
-     if matched.expires_at <= now:
+     if utc(matched.expires_at) <= now:
           raise HTTPException(401, "Agent token expired; re-enrollment required")
      agent = db.get(Agent, agent_id)
      if agent is None or agent.status == AgentStatus.REVOKED:

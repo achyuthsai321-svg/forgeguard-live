@@ -1,7 +1,10 @@
 import pytest
 from pydantic import ValidationError
+
 from backend.app.config import Settings
 from backend.app.search import build_client
+
+
 def test_production_rejects_weak_secrets():
      with pytest.raises(ValidationError):
           Settings(
@@ -26,9 +29,10 @@ def test_production_requires_opensearch_ca():
           )
 def test_opensearch_client_verifies_certs(monkeypatch):
      captured = {}
+     monkeypatch.setattr("backend.app.search.settings.opensearch_ca_cert", "/tmp/test-ca.pem")
      monkeypatch.setattr("backend.app.search.OpenSearch", lambda **kwargs: captured.update(kwargs) or object())
      build_client()
      assert captured["use_ssl"] is True
      assert captured["verify_certs"] is True
-     assert captured["ssl_assert_hostname"] is True
+     assert captured["ssl_assert_hostname"] == "opensearch.test"
      assert captured["ca_certs"] == "/tmp/test-ca.pem"

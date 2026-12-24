@@ -1,4 +1,6 @@
 from agent.forgeguard_agent.fim import FileIntegrityMonitor
+
+
 def test_first_scan_creates_baseline_without_alert(tmp_path):
      watched = tmp_path / "watched"
      watched.write_text("initial")

@@ -1,5 +1,8 @@
 from pathlib import Path
+
 from agent.forgeguard_agent.config import AgentSettings
+
+
 def test_agent_configuration_has_hard_queue_limits(tmp_path):
      settings = AgentSettings(backend_url="https://fg.test", state_dir=tmp_path)
      assert settings.queue_max_events == 50_000

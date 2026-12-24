@@ -1,7 +1,10 @@
 from datetime import datetime, timedelta, timezone
+
 from backend.app.correlation import correlate
 from backend.app.detection import Detection
 from backend.app.models import Agent, AgentStatus
+
+
 def make_agent(db):
      agent = Agent(
           hostname="host", os_name="Ubuntu", os_version="24.04",

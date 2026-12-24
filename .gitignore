@@ -12,3 +12,9 @@ dist/
 build/
 .idea/
 .vscode/
+.lab/
+.ruff_cache/
+*.pem
+*.key
+*.egg-info/
+coverage.xml

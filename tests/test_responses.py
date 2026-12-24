@@ -1,7 +1,10 @@
 from pathlib import Path
+
 from backend.app.models import Incident, IncidentStatus
 from backend.app.responses import create_simulated_action
 from backend.app.schemas import ResponseRequest
+
+
 def test_every_response_is_simulated(db, users, agent_credentials):
      agent, _ = agent_credentials
      incident = Incident(

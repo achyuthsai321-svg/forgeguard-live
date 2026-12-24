@@ -1,7 +1,9 @@
 from datetime import datetime, timezone
 from typing import Any, Literal
 from uuid import UUID
+
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+
 EventType = Literal["system_metric", "process", "file_integrity", "network", "agent_health"]
 Severity = Literal["info", "low", "medium", "high", "critical"]
 MAX_FIELD_STRING = 4096

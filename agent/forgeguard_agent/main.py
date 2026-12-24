@@ -3,11 +3,18 @@ import platform
 import signal
 import socket
 import time
+
 from agent.forgeguard_agent.buffer import EventBuffer
-from agent.forgeguard_agent.collectors import collect_network, collect_processes, collect_system, verify_host_context
+from agent.forgeguard_agent.collectors import (
+     collect_network,
+     collect_processes,
+     collect_system,
+     verify_host_context,
+)
 from agent.forgeguard_agent.config import AgentSettings
 from agent.forgeguard_agent.fim import FileIntegrityMonitor
 from agent.forgeguard_agent.transport import Transport
+
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s forgeguard-agent %(message)s")
 log = logging.getLogger("forgeguard-agent")
 running = True

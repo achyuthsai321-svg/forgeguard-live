@@ -1,6 +1,10 @@
 import asyncio
+
 from fastapi import WebSocket
+
 from backend.app.observability import WS_CONNECTIONS
+
+
 class WebSocketManager:
      def __init__(self):
           self.connections: dict[WebSocket, str] = {}
